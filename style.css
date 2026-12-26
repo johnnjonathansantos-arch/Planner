@@ -103,3 +103,27 @@ header{position:sticky;top:0;background:var(--fundo);z-index:4}
 #gavetaMais button{background:#222}
 #gavetaMais.oculto{display:none}
 #configBtn{width:100%;text-align:left;background:#222}
+
+/* Mobile de verdade */
+html,body{overflow-x:hidden;max-width:100%}
+@media (max-width:760px){
+  header{padding:.7rem .8rem}
+  #barra{padding:.6rem .8rem 0}
+  #visoes{padding:.6rem .8rem;top:52px}
+  #visoes button{flex:1;padding:.65rem .4rem}
+  #gavetaMais{padding:0 .8rem .6rem}
+  #gavetaMais button{flex:1}
+  #conteudo{display:block;padding:0 .8rem;width:100%}
+  #calendario{width:100%;margin-bottom:.8rem;padding:.7rem}
+  #lista{width:100%}
+  #lista.colunas{display:block}
+  .dia{font-size:1rem;margin:1.1rem 0 .45rem}
+  .evento{width:100%;padding:.65rem .7rem;gap:.55rem;font-size:.95rem}
+  .evento .hora{font-size:.8rem;min-width:52px}
+  .evento b{font-size:.95rem}
+  .lixo{padding:.35rem;font-size:1.05rem;flex:none}
+  input,select,textarea{font-size:16px}
+  #novo{right:.8rem;bottom:.8rem;padding:.9rem 1.2rem}
+  .resumoGrid{grid-template-columns:1fr 1fr 1fr}
+  .resumoGrid .tracker b{font-size:1.3rem}
+}
