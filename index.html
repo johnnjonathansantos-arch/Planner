@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planner</title>
-<link rel="stylesheet" href="style.css?v=20261225j">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="stylesheet" href="style.css?v=20261225k">
 </head>
 <body>
 <div id="login" class="tela">
@@ -47,6 +49,12 @@
   </div>
   <div id="conteudo"><aside id="calendario"></aside><main id="lista"></main></div>
   <button id="novo">+ Compromisso</button>
+  <nav id="barraInferior">
+    <button onclick="irPara('hoje')">Hoje</button>
+    <button onclick="irPara('semana')">Semana</button>
+    <button onclick="abrirEditor(null)">+</button>
+    <button onclick="document.getElementById('maisBtn').click()">Mais</button>
+  </nav>
 </div>
 
 <dialog id="editor">
@@ -63,9 +71,10 @@
     <input id="fInicio" type="time"><input id="fFim" type="time">
     <input id="fLocal" placeholder="Local">
     <textarea id="fNotas" placeholder="Notas"></textarea>
+    <select id="fLembrete"><option value="">Sem lembrete</option><option value="0">Na hora</option><option value="15">15 min antes</option><option value="60">1 hora antes</option><option value="180">3 horas antes</option><option value="1440">1 dia antes</option></select>
     <select id="fRecorrencia">
       <option value="none">Não repete</option><option value="daily">Todo dia</option>
-      <option value="weekly">Toda semana</option><option value="monthly">Todo mês</option>
+      <option value="weekly">Toda semana</option><option value="monthly">Todo mês</option><option value="weekdays">Dias úteis (seg–sex)</option><option value="biweekly">A cada 2 semanas</option>
     </select>
     <menu>
       <button id="excluir" type="button" class="perigo">Excluir</button>
@@ -74,6 +83,6 @@
     </menu>
   </form>
 </dialog>
-<script src="script.js?v=20261225j"></script>
+<script src="script.js?v=20261225k"></script>
 </body>
 </html>

@@ -139,3 +139,19 @@ dialog form label input{width:auto;margin:0}
   dialog menu{position:sticky;bottom:-1rem;background:var(--cartao);padding:.7rem 0 .2rem}
   dialog menu button{flex:1;padding:.7rem .4rem}
 }
+
+body.claro{--fundo:#f5f1ea;--cartao:#ffffff;--texto:#241a12;--suave:#6b5a4a}
+body.claro input,body.claro select,body.claro textarea{background:#fff;color:#241a12;border-color:#d8cbbd}
+body.claro #visoes button,body.claro #gavetaMais button,body.claro .calTopo button{background:#e9e0d2;color:#241a12}
+body.claro header,body.claro #visoes{background:var(--fundo)}
+#barraInferior{display:none}
+.evento b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+@media (max-width:760px){
+  #barraInferior{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--cartao);border-top:1px solid var(--bordo);padding:.45rem .6rem calc(.45rem + env(safe-area-inset-bottom))}
+  #barraInferior button{flex:1;background:transparent;color:var(--texto);font-size:.95rem}
+  #novo{display:none}
+  #lista{padding-bottom:5.5rem}
+  #calendario.recolhido .calGrade,#calendario.recolhido #limparDia{display:none}
+  .calTopo b{cursor:pointer}
+  .calTopo b::after{content:' ▾';color:var(--cobre)}
+}

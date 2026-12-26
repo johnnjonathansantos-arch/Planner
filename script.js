@@ -84,6 +84,8 @@ function expandir(de, ate) {
     for (let i = 0; i < 400 && d <= ate; i++) {
       if (d >= de) saida.push({ ...ev, ocorrencia: iso(d) });
       if (ev.recorrencia === 'daily') d.setDate(d.getDate()+1);
+      else if (ev.recorrencia === 'weekdays') { do { d.setDate(d.getDate()+1); } while (d.getDay() === 0 || d.getDay() === 6); }
+      else if (ev.recorrencia === 'biweekly') d.setDate(d.getDate()+14);
       else if (ev.recorrencia === 'weekly') d.setDate(d.getDate()+7);
       else if (ev.recorrencia === 'monthly') d.setMonth(d.getMonth()+1);
       else break;
@@ -127,6 +129,11 @@ function render() {
       <div class="tracker grande"><b>Servidor</b>
         <input id="novaUrl" placeholder="Nova URL do Apps Script">
         <button onclick="trocarUrl()">Trocar URL e recarregar</button></div>
+      <div class="tracker grande"><b>Aparência</b>
+        <button onclick="alternarTema()">Alternar tema claro/escuro</button></div>
+      <div class="tracker grande"><b>Notificações</b>
+        <button onclick="pedirNotificacao()">Permitir notificações de lembrete</button>
+        <p class="meta">Funcionam com o site aberto ou instalado como aplicativo.</p></div>
       <div class="tracker grande"><b>Sessões</b>
         <button class="perigo" onclick="sairTodos()">Sair de todos os aparelhos</button></div>`;
     montarCalendario(); return;
@@ -157,7 +164,7 @@ function render() {
     html += `<div draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${ev.id}')" style="animation-delay:${(lista.indexOf(ev)%12)*45}ms;border-left-color:${CORES[ev.area]||'#c1272d'}" class="evento ${feito?'feito':''}" onclick="abrirEditor('${ev.id}')">
       <input type="checkbox" ${feito?'checked':''} onclick="event.stopPropagation();concluir('${ev.id}',this.checked)">
       <span class="hora">${String(ev.diaInteiro)==='true' ? 'Dia todo' : (ev.inicio||'')}</span>
-      <span style="flex:1"><b>${ev.titulo}</b><div class="meta">${AREAS[ev.area]||ev.area}${ev.local?' · '+ev.local:''}</div></span><button class="lixo" title="Duplicar" onclick="event.stopPropagation();duplicar('${ev.id}')">⧉</button><button class="lixo" title="Excluir" onclick="event.stopPropagation();excluirEvento('${ev.id}')">🗑</button></div>`;
+      <span style="flex:1"><b>${ev.titulo}</b><div class="meta">${AREAS[ev.area]||ev.area}${ev.local?' · '+ev.local:''}</div></span><button class="lixo" title="Adiar 1 dia" onclick="event.stopPropagation();adiar('${ev.id}',1)">⏭</button><button class="lixo" title="Duplicar" onclick="event.stopPropagation();duplicar('${ev.id}')">⧉</button><button class="lixo" title="Excluir" onclick="event.stopPropagation();excluirEvento('${ev.id}')">🗑</button></div>`;
   }
   $('lista').innerHTML = html || '<p>Nada por aqui neste período.</p>';
   $('lista').classList.toggle('colunas', visao === 'semana' && !diaSelecionado);
@@ -197,6 +204,7 @@ window.abrirEditor = id => {
   $('fInicio').value = editando?.inicio || ''; $('fFim').value = editando?.fim || '';
   $('fLocal').value = editando?.local || ''; $('fNotas').value = editando?.notas || '';
   $('fRecorrencia').value = editando?.recorrencia || 'none';
+  $('fLembrete').value = editando?.lembrete ?? '';
   $('excluir').style.display = editando ? '' : 'none';
   $('editor').showModal();
 };
@@ -211,7 +219,7 @@ $('editor').addEventListener('close', async () => {
     area: $('fArea').value, data: $('fData').value, inicio: $('fInicio').value,
     fim: $('fFim').value, diaInteiro: $('fDiaInteiro').checked, local: $('fLocal').value,
     notas: $('fNotas').value, recorrencia: $('fRecorrencia').value,
-    concluido: editando?.concluido || false, lembrete: editando?.lembrete || '', excluido: editando?.excluido || false };
+    concluido: editando?.concluido || false, lembrete: $('fLembrete').value, excluido: editando?.excluido || false };
   if (editando) Object.assign(editando, dados); else eventos.push(dados);
   render(); await salvarTudo();
 });
@@ -249,6 +257,7 @@ setInterval(() => {
       const aviso = document.createElement('div'); aviso.className = 'aviso';
       aviso.textContent = '🔔 ' + ev.titulo + ' às ' + ev.inicio;
       document.body.appendChild(aviso);
+      if ('Notification' in window && Notification.permission === 'granted') new Notification('Planner', { body: ev.titulo + ' às ' + ev.inicio });
       setTimeout(() => aviso.remove(), 12000);
     }
   }
@@ -269,3 +278,19 @@ $('maisBtn').onclick = () => $('gavetaMais').classList.toggle('oculto');
 $('configBtn').onclick = () => { visao = 'configuracoes'; diaSelecionado = null;
   document.querySelectorAll('#visoes button').forEach(x => x.classList.remove('ativo'));
   $('gaveta').classList.add('oculto'); render(); };
+
+window.adiar = async (id, dias) => { const e = eventos.find(x => String(x.id) === String(id));
+  if (e) { const d = new Date(e.data + 'T12:00:00'); d.setDate(d.getDate() + dias);
+    e.data = iso(d); render(); await salvarTudo(); } };
+window.irPara = v => { document.querySelector(`#visoes button[data-visao="${v}"]`)?.click();
+  window.scrollTo({ top: 0, behavior: 'smooth' }); };
+window.alternarTema = () => { const claro = document.body.classList.toggle('claro');
+  localStorage.setItem('plannerTema', claro ? 'claro' : 'escuro'); };
+if (localStorage.getItem('plannerTema') === 'claro') document.body.classList.add('claro');
+window.pedirNotificacao = async () => { if ('Notification' in window) await Notification.requestPermission(); };
+// calendário recolhível no celular: tocar no título alterna
+document.addEventListener('click', e => {
+  if (window.innerWidth <= 760 && e.target.closest('.calTopo b'))
+    $('calendario').classList.toggle('recolhido');
+});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
