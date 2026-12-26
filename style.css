@@ -76,3 +76,18 @@ header{position:sticky;top:0;background:var(--fundo);z-index:4}
 #exportar{width:100%}
 .aviso{position:fixed;left:50%;bottom:5.5rem;transform:translateX(-50%);background:var(--bordo);color:#fff;padding:.8rem 1.2rem;border-radius:2rem;box-shadow:0 6px 24px #000;z-index:9;animation:surgir .35s ease both}
 .evento[draggable=true]{cursor:grab}
+
+@keyframes trocar{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+#lista.troca{animation:trocar .3s ease both}
+@media (max-width:760px){
+  .evento{animation:surgir .4s ease both}
+  .evento:active{transform:scale(.98);background:#1e1e1e}
+  button:active{transform:scale(.94)}
+  #gaveta{animation:deslizar .32s ease both;width:min(300px,88vw)}
+  #calendario{animation:surgir .45s ease both}
+  .calDia:active{background:var(--bordo);transform:scale(.92)}
+  #novo{animation:pulsar 2.6s ease-in-out infinite}
+  .tela{animation:surgir .5s ease both}
+  dialog{animation:surgir .3s ease both}
+  .aviso{width:calc(100vw - 2rem);text-align:center}
+}

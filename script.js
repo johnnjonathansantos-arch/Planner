@@ -43,6 +43,7 @@ if (urlSalva()) $('url').style.display = 'none';
 document.querySelectorAll('#visoes button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#visoes button').forEach(x => x.classList.remove('ativo'));
   b.classList.add('ativo'); visao = b.dataset.visao; diaSelecionado = null; render();
+  $('lista').classList.remove('troca'); void $('lista').offsetWidth; $('lista').classList.add('troca');
 });
 $('areasBtn').onclick = () => $('gaveta').classList.toggle('oculto');
 $('fecharGaveta').onclick = () => $('gaveta').classList.add('oculto');
