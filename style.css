@@ -1,0 +1,28 @@
+:root{--fundo:#0a0a0a;--cartao:#161616;--bordo:#6d1420;--escarlate:#c1272d;--cobre:#b87333;--texto:#f3ece4;--suave:#b9a99b}
+*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);font-family:system-ui,sans-serif}
+.oculto{display:none!important}
+.tela{max-width:380px;margin:12vh auto;padding:2rem;background:var(--cartao);border:1px solid var(--bordo);border-radius:1rem;display:flex;flex-direction:column;gap:.8rem}
+.tela h1{margin:0;color:var(--cobre)}.sub{color:var(--suave);margin:0}.erro{color:#ff8a80;min-height:1.2em}
+input,select,textarea{width:100%;padding:.7rem;border-radius:.6rem;border:1px solid #333;background:#1e1e1e;color:var(--texto)}
+button{padding:.7rem 1rem;border-radius:.6rem;border:0;background:var(--bordo);color:#fff;cursor:pointer}
+button:hover{background:var(--escarlate)}
+header{display:flex;align-items:center;gap:1rem;padding:1rem;border-bottom:1px solid var(--bordo)}
+header h1{flex:1;margin:0;color:var(--cobre);font-size:1.3rem}
+#visoes{display:flex;gap:.5rem;padding:.8rem 1rem}
+#visoes button{background:#222}#visoes button.ativo{background:var(--bordo)}
+#gaveta{position:fixed;inset:0 auto 0 0;width:min(320px,85vw);background:var(--cartao);border-right:1px solid var(--bordo);padding:1rem;overflow:auto;z-index:5}
+#areas button{display:block;width:100%;text-align:left;margin:.3rem 0;background:#222}
+#areas button.ativo{background:var(--bordo)}
+main{padding:0 1rem 6rem;max-width:860px;margin:auto}
+.dia{color:var(--cobre);margin:1.4rem 0 .5rem;font-size:1rem}
+.evento{background:var(--cartao);border-left:4px solid var(--escarlate);border-radius:.6rem;padding:.8rem;margin:.5rem 0;display:flex;gap:.8rem;align-items:flex-start;cursor:pointer}
+.evento.feito{opacity:.45}.evento .hora{color:var(--suave);white-space:nowrap}
+.evento .meta{color:var(--suave);font-size:.85rem}
+.tracker{background:#1e1e1e;border-radius:.6rem;padding:.7rem;margin:.5rem 0}
+.tracker .barra{height:8px;background:#333;border-radius:4px;overflow:hidden;margin:.4rem 0}
+.tracker .barra i{display:block;height:100%;background:var(--cobre)}
+#novo{position:fixed;right:1rem;bottom:1rem;border-radius:2rem;padding:1rem 1.4rem;box-shadow:0 4px 18px #000}
+dialog{background:var(--cartao);color:var(--texto);border:1px solid var(--bordo);border-radius:1rem;width:min(420px,92vw)}
+dialog form{display:flex;flex-direction:column;gap:.7rem}
+menu{display:flex;gap:.5rem;justify-content:flex-end;padding:0;margin:0}
+.perigo{background:#444;margin-right:auto}

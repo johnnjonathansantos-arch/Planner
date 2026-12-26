@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner</title>
+<link rel="stylesheet" href="style.css?v=20261225a">
+</head>
+<body>
+<div id="login" class="tela">
+  <h1>Planner</h1>
+  <p class="sub">Seus compromissos, só seus.</p>
+  <input id="url" placeholder="URL do Apps Script (só na primeira vez)">
+  <input id="usuario" placeholder="Usuário" autocomplete="username">
+  <input id="senha" type="password" placeholder="Senha (mín. 8 caracteres)" autocomplete="current-password">
+  <button id="entrar">Entrar</button>
+  <p id="erro" class="erro"></p>
+</div>
+
+<div id="app" class="oculto">
+  <header>
+    <button id="areasBtn" aria-label="Áreas">☰</button>
+    <h1>Planner</h1>
+    <button id="sair">Sair</button>
+  </header>
+  <nav id="visoes">
+    <button data-visao="hoje">Hoje</button>
+    <button data-visao="semana" class="ativo">Semana</button>
+    <button data-visao="mes">Mês</button>
+  </nav>
+  <aside id="gaveta" class="oculto">
+    <h2>Áreas</h2>
+    <div id="areas"></div>
+    <h2>Acompanhamentos</h2>
+    <div id="trackers"></div>
+    <button id="novoTracker">+ Acompanhamento</button>
+  </aside>
+  <main id="lista"></main>
+  <button id="novo">+ Compromisso</button>
+</div>
+
+<dialog id="editor">
+  <form method="dialog">
+    <h2 id="editorTitulo">Compromisso</h2>
+    <input id="fTitulo" placeholder="Título" required>
+    <select id="fArea">
+      <option value="saude">Saúde</option><option value="trabalho">Trabalho</option>
+      <option value="cursos">Cursos</option><option value="pessoal">Pessoal</option>
+      <option value="passeios">Passeios</option>
+    </select>
+    <input id="fData" type="date" required>
+    <label><input id="fDiaInteiro" type="checkbox"> Dia inteiro</label>
+    <input id="fInicio" type="time"><input id="fFim" type="time">
+    <input id="fLocal" placeholder="Local">
+    <textarea id="fNotas" placeholder="Notas"></textarea>
+    <select id="fRecorrencia">
+      <option value="none">Não repete</option><option value="daily">Todo dia</option>
+      <option value="weekly">Toda semana</option><option value="monthly">Todo mês</option>
+    </select>
+    <menu>
+      <button id="excluir" type="button" class="perigo">Excluir</button>
+      <button value="cancelar" formnovalidate>Cancelar</button>
+      <button id="salvar" value="salvar">Salvar</button>
+    </menu>
+  </form>
+</dialog>
+<script src="script.js?v=20261225a"></script>
+</body>
+</html>
