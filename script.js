@@ -40,10 +40,11 @@ $('sair').onclick = async () => {
 };
 if (urlSalva()) $('url').style.display = 'none';
 
-document.querySelectorAll('#visoes button').forEach(b => b.onclick = () => {
+document.querySelectorAll('#visoes button[data-visao], #gavetaMais button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#visoes button').forEach(x => x.classList.remove('ativo'));
   b.classList.add('ativo'); visao = b.dataset.visao; diaSelecionado = null; render();
   $('lista').classList.remove('troca'); void $('lista').offsetWidth; $('lista').classList.add('troca');
+  $('gavetaMais').classList.add('oculto');
 });
 $('areasBtn').onclick = () => $('gaveta').classList.toggle('oculto');
 $('fecharGaveta').onclick = () => $('gaveta').classList.add('oculto');
@@ -263,3 +264,8 @@ window.trocarUrl = () => { const u = $('novaUrl').value.trim(); if (!u) return;
 window.sairTodos = async () => { if (!confirm('Sair de todos os aparelhos?')) return;
   try { await api({ acao:'sairTodos', token: token() }); } catch (e) {}
   sessionStorage.removeItem('plannerToken'); location.reload(); };
+
+$('maisBtn').onclick = () => $('gavetaMais').classList.toggle('oculto');
+$('configBtn').onclick = () => { visao = 'configuracoes'; diaSelecionado = null;
+  document.querySelectorAll('#visoes button').forEach(x => x.classList.remove('ativo'));
+  $('gaveta').classList.add('oculto'); render(); };

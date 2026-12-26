@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planner</title>
-<link rel="stylesheet" href="style.css?v=20261225g">
+<link rel="stylesheet" href="style.css?v=20261225h">
 </head>
 <body>
 <div id="login" class="tela">
@@ -28,19 +28,23 @@
     <button data-visao="hoje">Hoje</button>
     <button data-visao="semana" class="ativo">Semana</button>
     <button data-visao="mes">Mês</button>
-    <button data-visao="acompanhamentos">Acompanhamentos</button>
-    <button data-visao="resumo">Resumo</button>
-    <button data-visao="lixeira">Lixeira</button>
-    <button data-visao="configuracoes">Configurações</button>
+    <button id="maisBtn">Mais ▾</button>
   </nav>
   <aside id="gaveta" class="oculto">
     <button id="fecharGaveta" aria-label="Fechar">✕</button>
     <h2>Áreas</h2>
     <div id="areas"></div>
+    <h2>Conta</h2>
+    <button id="configBtn">⚙ Configurações</button>
     <h2>Backup</h2>
     <button id="exportar">Exportar backup</button>
     <label class="importar">Importar backup<input id="importar" type="file" accept=".json" hidden></label>
   </aside>
+  <div id="gavetaMais" class="oculto">
+    <button data-visao="acompanhamentos">Acompanhamentos</button>
+    <button data-visao="resumo">Resumo</button>
+    <button data-visao="lixeira">Lixeira</button>
+  </div>
   <div id="conteudo"><aside id="calendario"></aside><main id="lista"></main></div>
   <button id="novo">+ Compromisso</button>
 </div>
@@ -70,6 +74,6 @@
     </menu>
   </form>
 </dialog>
-<script src="script.js?v=20261225g"></script>
+<script src="script.js?v=20261225h"></script>
 </body>
 </html>
