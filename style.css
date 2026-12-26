@@ -14,8 +14,8 @@ header h1{flex:1;margin:0;color:var(--cobre);font-size:1.3rem}
 #areas button{display:block;width:100%;text-align:left;margin:.3rem 0;background:#222}
 #areas button.ativo{background:var(--bordo)}
 main{padding:0 1rem 6rem;max-width:860px;margin:auto}
-.dia{color:var(--cobre);margin:1.4rem 0 .5rem;font-size:1rem}
-.evento{background:var(--cartao);border-left:4px solid var(--escarlate);border-radius:.6rem;padding:.8rem;margin:.5rem 0;display:flex;gap:.8rem;align-items:flex-start;cursor:pointer}
+.dia{color:var(--cobre);margin:1rem 0 .35rem;font-size:.95rem}
+.evento{background:var(--cartao);border-left:4px solid var(--escarlate);border-radius:.5rem;padding:.45rem .6rem;margin:.35rem 0;display:flex;gap:.6rem;align-items:center;cursor:pointer;font-size:.92rem;line-height:1.25}
 .evento.feito{opacity:.45}.evento .hora{color:var(--suave);white-space:nowrap}
 .evento .meta{color:var(--suave);font-size:.85rem}
 .tracker{background:#1e1e1e;border-radius:.6rem;padding:.7rem;margin:.5rem 0}
@@ -26,3 +26,22 @@ dialog{background:var(--cartao);color:var(--texto);border:1px solid var(--bordo)
 dialog form{display:flex;flex-direction:column;gap:.7rem}
 menu{display:flex;gap:.5rem;justify-content:flex-end;padding:0;margin:0}
 .perigo{background:#444;margin-right:auto}
+
+#fecharGaveta{float:right;background:#222;padding:.35rem .6rem}
+.evento input{width:auto;margin:0}
+
+/* Animações */
+@keyframes surgir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes deslizar{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes pulsar{0%,100%{box-shadow:0 4px 18px #000}50%{box-shadow:0 4px 26px rgba(193,39,45,.55)}}
+.tela{animation:surgir .45s ease both}
+#gaveta{animation:deslizar .28s ease both}
+.evento{animation:surgir .35s ease both;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.evento:hover{transform:translateY(-2px) scale(1.005);background:#1c1c1c}
+.dia{animation:surgir .3s ease both}
+button{transition:background .18s ease,transform .12s ease}
+button:active{transform:scale(.96)}
+#novo{animation:pulsar 2.6s ease-in-out infinite}
+.tracker .barra i{transition:width .6s ease}
+#visoes button.ativo{transform:scale(1.05)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

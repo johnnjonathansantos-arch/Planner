@@ -40,6 +40,7 @@ document.querySelectorAll('#visoes button').forEach(b => b.onclick = () => {
   b.classList.add('ativo'); visao = b.dataset.visao; render();
 });
 $('areasBtn').onclick = () => $('gaveta').classList.toggle('oculto');
+$('fecharGaveta').onclick = () => $('gaveta').classList.add('oculto');
 
 function montarAreas() {
   $('areas').innerHTML = Object.entries(AREAS).map(([k,v]) =>
@@ -94,7 +95,7 @@ function render() {
       html += `<h3 class="dia">${new Date(diaAtual+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}</h3>`;
     }
     const feito = String(ev.concluido) === 'true';
-    html += `<div class="evento ${feito?'feito':''}" onclick="abrirEditor('${ev.id}')">
+    html += `<div style="animation-delay:${(lista.indexOf(ev)%12)*45}ms" class="evento ${feito?'feito':''}" onclick="abrirEditor('${ev.id}')">
       <input type="checkbox" ${feito?'checked':''} onclick="event.stopPropagation();concluir('${ev.id}',this.checked)">
       <span class="hora">${String(ev.diaInteiro)==='true' ? 'Dia todo' : (ev.inicio||'')}</span>
       <span><b>${ev.titulo}</b><div class="meta">${AREAS[ev.area]||ev.area}${ev.local?' · '+ev.local:''}</div></span></div>`;
