@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planner</title>
-<link rel="stylesheet" href="style.css?v=20261225d">
+<link rel="stylesheet" href="style.css?v=20261225e">
 </head>
 <body>
 <div id="login" class="tela">
@@ -23,6 +23,7 @@
     <h1>Planner</h1>
     <button id="sair">Sair</button>
   </header>
+  <div id="barra"><input id="busca" placeholder="Buscar compromisso…"></div>
   <nav id="visoes">
     <button data-visao="hoje">Hoje</button>
     <button data-visao="semana" class="ativo">Semana</button>
@@ -36,6 +37,9 @@
     <h2>Acompanhamentos</h2>
     <div id="trackers"></div>
     <button id="novoTracker">+ Acompanhamento</button>
+    <h2>Backup</h2>
+    <button id="exportar">Exportar backup</button>
+    <label class="importar">Importar backup<input id="importar" type="file" accept=".json" hidden></label>
   </aside>
   <div id="conteudo"><aside id="calendario"></aside><main id="lista"></main></div>
   <button id="novo">+ Compromisso</button>
@@ -66,6 +70,6 @@
     </menu>
   </form>
 </dialog>
-<script src="script.js?v=20261225d"></script>
+<script src="script.js?v=20261225e"></script>
 </body>
 </html>

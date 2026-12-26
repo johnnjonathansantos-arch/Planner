@@ -66,3 +66,13 @@ button:active{transform:scale(.96)}
 #entrar:disabled{opacity:.75;cursor:wait}
 #entrar:disabled::after{content:'';display:inline-block;width:14px;height:14px;margin-left:.6rem;vertical-align:-2px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:girar .7s linear infinite}
 @keyframes girar{to{transform:rotate(360deg)}}
+
+header{position:sticky;top:0;background:var(--fundo);z-index:4}
+#visoes{position:sticky;top:57px;background:var(--fundo);z-index:4}
+#barra{padding:.6rem 1rem 0;max-width:1180px;margin:auto}
+#lista.colunas{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.6rem;align-items:start}
+#lista.colunas .dia{grid-column:1/-1}
+.importar{display:block;margin-top:.5rem;padding:.7rem 1rem;border-radius:.6rem;background:#222;text-align:center;cursor:pointer}
+#exportar{width:100%}
+.aviso{position:fixed;left:50%;bottom:5.5rem;transform:translateX(-50%);background:var(--bordo);color:#fff;padding:.8rem 1.2rem;border-radius:2rem;box-shadow:0 6px 24px #000;z-index:9;animation:surgir .35s ease both}
+.evento[draggable=true]{cursor:grab}

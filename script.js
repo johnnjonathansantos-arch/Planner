@@ -1,5 +1,6 @@
 'use strict';
 const AREAS = { todas:'Todas', saude:'Saúde', trabalho:'Trabalho', cursos:'Cursos', pessoal:'Pessoal', passeios:'Passeios' };
+const CORES = { saude:'#2e9e6b', trabalho:'#3a7bd5', cursos:'#b87333', pessoal:'#c1272d', passeios:'#8e44ad' };
 let eventos = [], trackers = [], visao = 'semana', areaAtual = 'todas', editando = null, diaSelecionado = null, mesCal = new Date();
 const $ = id => document.getElementById(id);
 const urlSalva = () => localStorage.getItem('plannerUrl') || '';
@@ -81,6 +82,8 @@ function expandir(de, ate) {
   for (const ev of eventos) {
     if (String(ev.excluido) === 'true') continue;
     if (areaAtual !== 'todas' && ev.area !== areaAtual) continue;
+    const termo = ($('busca')?.value || '').toLowerCase();
+    if (termo && !ev.titulo.toLowerCase().includes(termo)) continue;
     let d = new Date(ev.data + 'T12:00:00');
     for (let i = 0; i < 400 && d <= ate; i++) {
       if (d >= de) saida.push({ ...ev, ocorrencia: iso(d) });
@@ -116,12 +119,13 @@ function render() {
       html += `<h3 class="dia">${new Date(diaAtual+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}</h3>`;
     }
     const feito = String(ev.concluido) === 'true';
-    html += `<div style="animation-delay:${(lista.indexOf(ev)%12)*45}ms" class="evento ${feito?'feito':''}" onclick="abrirEditor('${ev.id}')">
+    html += `<div draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${ev.id}')" style="animation-delay:${(lista.indexOf(ev)%12)*45}ms;border-left-color:${CORES[ev.area]||'#c1272d'}" class="evento ${feito?'feito':''}" onclick="abrirEditor('${ev.id}')">
       <input type="checkbox" ${feito?'checked':''} onclick="event.stopPropagation();concluir('${ev.id}',this.checked)">
       <span class="hora">${String(ev.diaInteiro)==='true' ? 'Dia todo' : (ev.inicio||'')}</span>
-      <span style="flex:1"><b>${ev.titulo}</b><div class="meta">${AREAS[ev.area]||ev.area}${ev.local?' · '+ev.local:''}</div></span><button class="lixo" title="Excluir" onclick="event.stopPropagation();excluirEvento('${ev.id}')">🗑</button></div>`;
+      <span style="flex:1"><b>${ev.titulo}</b><div class="meta">${AREAS[ev.area]||ev.area}${ev.local?' · '+ev.local:''}</div></span><button class="lixo" title="Duplicar" onclick="event.stopPropagation();duplicar('${ev.id}')">⧉</button><button class="lixo" title="Excluir" onclick="event.stopPropagation();excluirEvento('${ev.id}')">🗑</button></div>`;
   }
   $('lista').innerHTML = html || '<p>Nada por aqui neste período.</p>';
+  $('lista').classList.toggle('colunas', visao === 'semana' && !diaSelecionado);
   montarCalendario();
 }
 window.excluirEvento = async id => { const e = eventos.find(x => String(x.id) === String(id));
@@ -136,7 +140,7 @@ function montarCalendario() {
   for (let d = 1; d <= ultimo.getDate(); d++) {
     const data = iso(new Date(ano, mes, d, 12));
     const hoje = data === iso(new Date());
-    html += `<button class="calDia ${hoje?'hoje':''} ${data===diaSelecionado?'sel':''}" onclick="selecionarDia('${data}')">${d}${comEvento.has(data)?'<i></i>':''}</button>`;
+    html += `<button class="calDia ${hoje?'hoje':''} ${data===diaSelecionado?'sel':''}" ondragover="event.preventDefault()" ondrop="soltarNoDia(event,'${data}')" onclick="selecionarDia('${data}')">${d}${comEvento.has(data)?'<i></i>':''}</button>`;
   }
   html += '</div>';
   if (diaSelecionado) html += '<button id="limparDia" onclick="selecionarDia(null)">Mostrar período todo</button>';
@@ -177,3 +181,40 @@ $('editor').addEventListener('close', async () => {
   render(); await salvarTudo();
 });
 if (token() && urlSalva()) carregar().catch(() => sessionStorage.removeItem('plannerToken'));
+
+window.duplicar = async id => { const e = eventos.find(x => String(x.id) === String(id));
+  if (e) { eventos.push({ ...e, id: Date.now(), titulo: e.titulo + ' (cópia)', concluido: false, excluido: false });
+    render(); await salvarTudo(); } };
+window.soltarNoDia = async (ev, data) => { ev.preventDefault();
+  const e = eventos.find(x => String(x.id) === ev.dataTransfer.getData('text/plain'));
+  if (e) { e.data = data; render(); await salvarTudo(); } };
+$('busca').oninput = () => render();
+$('exportar').onclick = () => {
+  const blob = new Blob([JSON.stringify({ eventos, trackers }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'planner-backup.json'; a.click(); };
+$('importar').onchange = async e => {
+  const arquivo = e.target.files[0]; if (!arquivo) return;
+  if (!confirm('Importar substitui os dados atuais. Continuar?')) return;
+  const dados = JSON.parse(await arquivo.text());
+  eventos = dados.eventos || []; trackers = dados.trackers || [];
+  montarAreas(); render(); await salvarTudo(); };
+// Lembretes na tela enquanto o site estiver aberto
+const avisados = new Set();
+setInterval(() => {
+  const agora = new Date();
+  for (const ev of expandir(new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()),
+                             new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1))) {
+    if (!ev.inicio || String(ev.concluido) === 'true') continue;
+    const quando = new Date(ev.ocorrencia + 'T' + ev.inicio + ':00');
+    const minutos = (quando - agora) / 60000;
+    const chave = ev.id + ev.ocorrencia;
+    if (minutos <= Number(ev.lembrete || 0) && minutos > -1 && !avisados.has(chave)) {
+      avisados.add(chave);
+      const aviso = document.createElement('div'); aviso.className = 'aviso';
+      aviso.textContent = '🔔 ' + ev.titulo + ' às ' + ev.inicio;
+      document.body.appendChild(aviso);
+      setTimeout(() => aviso.remove(), 12000);
+    }
+  }
+}, 30000);
