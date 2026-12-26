@@ -54,12 +54,6 @@ function montarAreas() {
   document.querySelectorAll('#areas button').forEach(b => b.onclick = () => {
     areaAtual = b.dataset.area; montarAreas(); render(); $('gaveta').classList.add('oculto');
   });
-  $('trackers').innerHTML = trackers.map((t,i) => {
-    const pct = t.meta ? Math.min(100, Math.round(100 * t.atual / t.meta)) : 0;
-    return `<div class="tracker"><b>${t.titulo}</b> — ${t.atual}/${t.meta}
-      <div class="barra"><i style="width:${pct}%"></i></div>
-      <button onclick="mexerTracker(${i},-1)">−</button> <button onclick="mexerTracker(${i},1)">+</button></div>`;
-  }).join('') || '<p>Nenhum acompanhamento.</p>';
 }
 window.recuperar = async id => { const e = eventos.find(x => String(x.id) === String(id));
   if (e) { e.excluido = false; montarAreas(); render(); await salvarTudo(); } };
@@ -70,7 +64,7 @@ window.mexerTracker = async (i, delta) => {
   trackers[i].atual = Math.max(0, Number(trackers[i].atual || 0) + delta);
   montarAreas(); await salvarTudo();
 };
-$('novoTracker').onclick = async () => {
+window.novoTracker = async () => {
   const titulo = prompt('Nome do acompanhamento:'); if (!titulo) return;
   const meta = Number(prompt('Meta (número):', '10')) || 0;
   trackers.push({ id: Date.now(), titulo, area:'pessoal', atual:0, meta, notas:'' });
@@ -97,6 +91,45 @@ function expandir(de, ate) {
   return saida.sort((a,b) => (a.ocorrencia + (a.inicio||'')).localeCompare(b.ocorrencia + (b.inicio||'')));
 }
 function render() {
+  if (visao === 'acompanhamentos') {
+    $('lista').innerHTML = '<h3 class="dia">Acompanhamentos</h3>' + (trackers.map((t,i) => {
+      const pct = t.meta ? Math.min(100, Math.round(100 * t.atual / t.meta)) : 0;
+      return `<div class="tracker grande"><b>${t.titulo}</b> — ${t.atual}/${t.meta}
+        <div class="barra"><i style="width:${pct}%"></i></div>
+        <button onclick="mexerTracker(${i},-1)">−</button> <button onclick="mexerTracker(${i},1)">+</button>
+        <div class="meta">${t.notas||''}</div></div>`; }).join('')
+      || '<p>Nenhum acompanhamento.</p>')
+      + '<button onclick="novoTracker()">+ Acompanhamento</button>';
+    montarCalendario(); return;
+  }
+  if (visao === 'resumo') {
+    const hoje = new Date(); hoje.setHours(12,0,0,0);
+    const fimSemana = new Date(hoje); fimSemana.setDate(fimSemana.getDate()+6);
+    const semana = expandir(hoje, fimSemana);
+    const feitos = semana.filter(e => String(e.concluido) === 'true').length;
+    const proximo = semana.find(e => String(e.concluido) !== 'true');
+    $('lista').innerHTML = `<h3 class="dia">Resumo da semana</h3>
+      <div class="resumoGrid">
+        <div class="tracker grande"><b>${semana.length}</b><div class="meta">compromissos nos próximos 7 dias</div></div>
+        <div class="tracker grande"><b>${feitos}</b><div class="meta">concluídos</div></div>
+        <div class="tracker grande"><b>${semana.length - feitos}</b><div class="meta">pendentes</div></div>
+      </div>
+      ${proximo ? `<div class="evento" style="border-left-color:${CORES[proximo.area]||'#c1272d'}"><span><b>Próximo: ${proximo.titulo}</b><div class="meta">${proximo.ocorrencia}${proximo.inicio?' às '+proximo.inicio:''}</div></span></div>` : '<p>Nada pendente. 🎉</p>'}`;
+    montarCalendario(); return;
+  }
+  if (visao === 'configuracoes') {
+    $('lista').innerHTML = `<h3 class="dia">Configurações</h3>
+      <div class="tracker grande"><b>Trocar senha</b>
+        <input id="senhaAtual" type="password" placeholder="Senha atual">
+        <input id="senhaNova" type="password" placeholder="Nova senha (mín. 8)">
+        <button onclick="trocarSenha()">Trocar senha</button><p id="configMsg" class="meta"></p></div>
+      <div class="tracker grande"><b>Servidor</b>
+        <input id="novaUrl" placeholder="Nova URL do Apps Script">
+        <button onclick="trocarUrl()">Trocar URL e recarregar</button></div>
+      <div class="tracker grande"><b>Sessões</b>
+        <button class="perigo" onclick="sairTodos()">Sair de todos os aparelhos</button></div>`;
+    montarCalendario(); return;
+  }
   if (visao === 'lixeira') {
     const excluidos = eventos.filter(e => String(e.excluido) === 'true');
     $('lista').innerHTML = '<h3 class="dia">Lixeira</h3>' + (excluidos.map(e =>
@@ -219,3 +252,14 @@ setInterval(() => {
     }
   }
 }, 30000);
+
+window.trocarSenha = async () => {
+  try { await api({ acao:'trocarSenha', token: token(),
+      atual: $('senhaAtual').value, nova: $('senhaNova').value });
+    $('configMsg').textContent = 'Senha trocada. ✅';
+  } catch (e) { $('configMsg').textContent = e.message; } };
+window.trocarUrl = () => { const u = $('novaUrl').value.trim(); if (!u) return;
+  localStorage.setItem('plannerUrl', u); sessionStorage.removeItem('plannerToken'); location.reload(); };
+window.sairTodos = async () => { if (!confirm('Sair de todos os aparelhos?')) return;
+  try { await api({ acao:'sairTodos', token: token() }); } catch (e) {}
+  sessionStorage.removeItem('plannerToken'); location.reload(); };

@@ -91,3 +91,10 @@ header{position:sticky;top:0;background:var(--fundo);z-index:4}
   dialog{animation:surgir .3s ease both}
   .aviso{width:calc(100vw - 2rem);text-align:center}
 }
+
+.tracker.grande{padding:1rem;margin:.6rem 0;animation:surgir .35s ease both}
+.tracker.grande b{font-size:1.15rem}
+.tracker.grande input{margin:.45rem 0}
+.resumoGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.6rem}
+.resumoGrid .tracker b{font-size:1.8rem;color:var(--cobre)}
+#visoes{flex-wrap:wrap}
