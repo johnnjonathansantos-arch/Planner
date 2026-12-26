@@ -45,3 +45,20 @@ button:active{transform:scale(.96)}
 .tracker .barra i{transition:width .6s ease}
 #visoes button.ativo{transform:scale(1.05)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#conteudo{display:flex;gap:1rem;align-items:flex-start;max-width:1180px;margin:auto;padding:0 1rem}
+#calendario{position:sticky;top:1rem;width:252px;flex:none;background:var(--cartao);border:1px solid var(--bordo);border-radius:.8rem;padding:.8rem;animation:surgir .4s ease both}
+#conteudo main{flex:1;padding:0 0 6rem;min-width:0}
+.calTopo{display:flex;align-items:center;justify-content:space-between;text-transform:capitalize;margin-bottom:.5rem}
+.calTopo button{background:#222;padding:.25rem .55rem}
+.calGrade{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.calCab{color:var(--suave);font-size:.75rem;padding:.2rem 0}
+.calDia{position:relative;background:transparent;padding:.38rem 0;border-radius:.45rem;font-size:.85rem}
+.calDia:hover{background:#262626}
+.calDia.hoje{outline:1px solid var(--cobre)}
+.calDia.sel{background:var(--bordo)}
+.calDia i{position:absolute;left:50%;bottom:2px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--escarlate)}
+#limparDia{width:100%;margin-top:.6rem;background:#222}
+.lixo{background:transparent;padding:.3rem .45rem;font-size:1rem}
+.lixo:hover{background:#3a0d13}
+@media (max-width:760px){#conteudo{flex-direction:column}#calendario{position:static;width:100%}}

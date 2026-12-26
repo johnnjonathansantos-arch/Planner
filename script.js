@@ -1,6 +1,6 @@
 'use strict';
 const AREAS = { todas:'Todas', saude:'Saúde', trabalho:'Trabalho', cursos:'Cursos', pessoal:'Pessoal', passeios:'Passeios' };
-let eventos = [], trackers = [], visao = 'semana', areaAtual = 'todas', editando = null;
+let eventos = [], trackers = [], visao = 'semana', areaAtual = 'todas', editando = null, diaSelecionado = null, mesCal = new Date();
 const $ = id => document.getElementById(id);
 const urlSalva = () => localStorage.getItem('plannerUrl') || '';
 const token = () => sessionStorage.getItem('plannerToken') || '';
@@ -33,11 +33,11 @@ $('sair').onclick = async () => {
   try { await api({ acao:'sair', token: token() }); } catch (e) {}
   sessionStorage.removeItem('plannerToken'); location.reload();
 };
-if (urlSalva()) $('url').placeholder = 'URL do Apps Script (já salva neste aparelho)';
+if (urlSalva()) $('url').style.display = 'none';
 
 document.querySelectorAll('#visoes button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#visoes button').forEach(x => x.classList.remove('ativo'));
-  b.classList.add('ativo'); visao = b.dataset.visao; render();
+  b.classList.add('ativo'); visao = b.dataset.visao; diaSelecionado = null; render();
 });
 $('areasBtn').onclick = () => $('gaveta').classList.toggle('oculto');
 $('fecharGaveta').onclick = () => $('gaveta').classList.add('oculto');
@@ -54,7 +54,18 @@ function montarAreas() {
       <div class="barra"><i style="width:${pct}%"></i></div>
       <button onclick="mexerTracker(${i},-1)">−</button> <button onclick="mexerTracker(${i},1)">+</button></div>`;
   }).join('') || '<p>Nenhum acompanhamento.</p>';
+  const excluidos = eventos.filter(e => String(e.excluido) === 'true');
+  $('lixeira').innerHTML = excluidos.map(e =>
+    `<div class="tracker"><b>${e.titulo}</b><div class="meta">${e.data}</div>
+     <button onclick="recuperar('${e.id}')">Recuperar</button>
+     <button class="perigo" onclick="apagarDeVez('${e.id}')">Apagar de vez</button></div>`).join('')
+    || '<p>Lixeira vazia.</p>';
 }
+window.recuperar = async id => { const e = eventos.find(x => String(x.id) === String(id));
+  if (e) { e.excluido = false; montarAreas(); render(); await salvarTudo(); } };
+window.apagarDeVez = async id => { if (!confirm('Apagar de vez? Não tem volta.')) return;
+  eventos = eventos.filter(x => String(x.id) !== String(id));
+  montarAreas(); render(); await salvarTudo(); };
 window.mexerTracker = async (i, delta) => {
   trackers[i].atual = Math.max(0, Number(trackers[i].atual || 0) + delta);
   montarAreas(); await salvarTudo();
@@ -70,6 +81,7 @@ function iso(d) { return d.toISOString().slice(0,10); }
 function expandir(de, ate) {
   const saida = [];
   for (const ev of eventos) {
+    if (String(ev.excluido) === 'true') continue;
     if (areaAtual !== 'todas' && ev.area !== areaAtual) continue;
     let d = new Date(ev.data + 'T12:00:00');
     for (let i = 0; i < 400 && d <= ate; i++) {
@@ -85,8 +97,9 @@ function expandir(de, ate) {
 function render() {
   const hoje = new Date(); hoje.setHours(12,0,0,0);
   let de = new Date(hoje), ate = new Date(hoje);
-  if (visao === 'semana') ate.setDate(ate.getDate()+6);
-  if (visao === 'mes') ate.setDate(ate.getDate()+29);
+  if (diaSelecionado) { de = new Date(diaSelecionado + 'T12:00:00'); ate = new Date(de); }
+  else if (visao === 'semana') ate.setDate(ate.getDate()+6);
+  else if (visao === 'mes') ate.setDate(ate.getDate()+29);
   const lista = expandir(de, ate);
   let html = '', diaAtual = '';
   for (const ev of lista) {
@@ -98,10 +111,31 @@ function render() {
     html += `<div style="animation-delay:${(lista.indexOf(ev)%12)*45}ms" class="evento ${feito?'feito':''}" onclick="abrirEditor('${ev.id}')">
       <input type="checkbox" ${feito?'checked':''} onclick="event.stopPropagation();concluir('${ev.id}',this.checked)">
       <span class="hora">${String(ev.diaInteiro)==='true' ? 'Dia todo' : (ev.inicio||'')}</span>
-      <span><b>${ev.titulo}</b><div class="meta">${AREAS[ev.area]||ev.area}${ev.local?' · '+ev.local:''}</div></span></div>`;
+      <span style="flex:1"><b>${ev.titulo}</b><div class="meta">${AREAS[ev.area]||ev.area}${ev.local?' · '+ev.local:''}</div></span><button class="lixo" title="Excluir" onclick="event.stopPropagation();excluirEvento('${ev.id}')">🗑</button></div>`;
   }
   $('lista').innerHTML = html || '<p>Nada por aqui neste período.</p>';
+  montarCalendario();
 }
+window.excluirEvento = async id => { const e = eventos.find(x => String(x.id) === String(id));
+  if (e) { e.excluido = true; montarAreas(); render(); await salvarTudo(); } };
+function montarCalendario() {
+  const ano = mesCal.getFullYear(), mes = mesCal.getMonth();
+  const primeiro = new Date(ano, mes, 1), ultimo = new Date(ano, mes + 1, 0);
+  const comEvento = new Set(expandir(primeiro, ultimo).map(e => e.ocorrencia));
+  let html = `<div class="calTopo"><button onclick="mudarMes(-1)">‹</button><b>${primeiro.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</b><button onclick="mudarMes(1)">›</button></div><div class="calGrade">`;
+  ['D','S','T','Q','Q','S','S'].forEach(d => html += `<span class="calCab">${d}</span>`);
+  for (let i = 0; i < primeiro.getDay(); i++) html += '<span></span>';
+  for (let d = 1; d <= ultimo.getDate(); d++) {
+    const data = iso(new Date(ano, mes, d, 12));
+    const hoje = data === iso(new Date());
+    html += `<button class="calDia ${hoje?'hoje':''} ${data===diaSelecionado?'sel':''}" onclick="selecionarDia('${data}')">${d}${comEvento.has(data)?'<i></i>':''}</button>`;
+  }
+  html += '</div>';
+  if (diaSelecionado) html += '<button id="limparDia" onclick="selecionarDia(null)">Mostrar período todo</button>';
+  $('calendario').innerHTML = html;
+}
+window.mudarMes = delta => { mesCal.setMonth(mesCal.getMonth() + delta); montarCalendario(); };
+window.selecionarDia = data => { diaSelecionado = data; render(); };
 window.concluir = async (id, feito) => {
   const ev = eventos.find(e => String(e.id) === String(id));
   if (ev) { ev.concluido = feito; render(); await salvarTudo(); }
@@ -121,8 +155,8 @@ window.abrirEditor = id => {
 };
 $('novo').onclick = () => abrirEditor(null);
 $('excluir').onclick = async () => {
-  eventos = eventos.filter(e => e !== editando);
-  $('editor').close(); render(); await salvarTudo();
+  if (editando) editando.excluido = true;
+  $('editor').close(); montarAreas(); render(); await salvarTudo();
 };
 $('editor').addEventListener('close', async () => {
   if ($('editor').returnValue !== 'salvar') return;
@@ -130,7 +164,7 @@ $('editor').addEventListener('close', async () => {
     area: $('fArea').value, data: $('fData').value, inicio: $('fInicio').value,
     fim: $('fFim').value, diaInteiro: $('fDiaInteiro').checked, local: $('fLocal').value,
     notas: $('fNotas').value, recorrencia: $('fRecorrencia').value,
-    concluido: editando?.concluido || false, lembrete: '' };
+    concluido: editando?.concluido || false, lembrete: editando?.lembrete || '', excluido: editando?.excluido || false };
   if (editando) Object.assign(editando, dados); else eventos.push(dados);
   render(); await salvarTudo();
 });
