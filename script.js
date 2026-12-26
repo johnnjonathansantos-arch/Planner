@@ -21,6 +21,9 @@ async function carregar() {
 async function salvarTudo() { await api({ acao:'salvar', token: token(), eventos, trackers }); }
 
 $('entrar').onclick = async () => {
+  const btn = $('entrar');
+  btn.disabled = true; btn.textContent = 'Entrando…';
+  $('erro').textContent = 'Carregando seus compromissos…';
   try {
     if ($('url').value.trim()) localStorage.setItem('plannerUrl', $('url').value.trim());
     if (!urlSalva()) throw new Error('Cole a URL do Apps Script na primeira vez.');
@@ -28,6 +31,7 @@ $('entrar').onclick = async () => {
     sessionStorage.setItem('plannerToken', d.token);
     await carregar();
   } catch (e) { $('erro').textContent = e.message; }
+  btn.disabled = false; btn.textContent = 'Entrar';
 };
 $('sair').onclick = async () => {
   try { await api({ acao:'sair', token: token() }); } catch (e) {}
@@ -54,12 +58,6 @@ function montarAreas() {
       <div class="barra"><i style="width:${pct}%"></i></div>
       <button onclick="mexerTracker(${i},-1)">−</button> <button onclick="mexerTracker(${i},1)">+</button></div>`;
   }).join('') || '<p>Nenhum acompanhamento.</p>';
-  const excluidos = eventos.filter(e => String(e.excluido) === 'true');
-  $('lixeira').innerHTML = excluidos.map(e =>
-    `<div class="tracker"><b>${e.titulo}</b><div class="meta">${e.data}</div>
-     <button onclick="recuperar('${e.id}')">Recuperar</button>
-     <button class="perigo" onclick="apagarDeVez('${e.id}')">Apagar de vez</button></div>`).join('')
-    || '<p>Lixeira vazia.</p>';
 }
 window.recuperar = async id => { const e = eventos.find(x => String(x.id) === String(id));
   if (e) { e.excluido = false; montarAreas(); render(); await salvarTudo(); } };
@@ -95,6 +93,16 @@ function expandir(de, ate) {
   return saida.sort((a,b) => (a.ocorrencia + (a.inicio||'')).localeCompare(b.ocorrencia + (b.inicio||'')));
 }
 function render() {
+  if (visao === 'lixeira') {
+    const excluidos = eventos.filter(e => String(e.excluido) === 'true');
+    $('lista').innerHTML = '<h3 class="dia">Lixeira</h3>' + (excluidos.map(e =>
+      `<div class="evento"><span style="flex:1"><b>${e.titulo}</b><div class="meta">${e.data} · ${AREAS[e.area]||e.area}</div></span>
+       <button onclick="recuperar('${e.id}')">Recuperar</button>
+       <button class="perigo" onclick="apagarDeVez('${e.id}')">Apagar de vez</button></div>`).join('')
+      || '<p>Lixeira vazia.</p>');
+    montarCalendario();
+    return;
+  }
   const hoje = new Date(); hoje.setHours(12,0,0,0);
   let de = new Date(hoje), ate = new Date(hoje);
   if (diaSelecionado) { de = new Date(diaSelecionado + 'T12:00:00'); ate = new Date(de); }
