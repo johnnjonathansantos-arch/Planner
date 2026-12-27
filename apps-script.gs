@@ -1,13 +1,13 @@
 // Planner Web — backend Google Apps Script (planilha como banco)
 // Senha validada no servidor, hash com salt, token de sessão com expiração.
 // Nenhum dado pessoal fica no código do site.
-var ABAS = { eventos: ['id','titulo','area','data','inicio','fim','diaInteiro','local','notas','recorrencia','concluido','lembrete'],
+var ABAS = { eventos: ['id','titulo','area','data','inicio','fim','diaInteiro','local','notas','recorrencia','concluido','lembrete','excluido','recorrenciaFim'],
              trackers: ['id','titulo','area','atual','meta','notas'],
              usuarios: ['usuario','salt','hash'],
              sessoes: ['tokenHash','usuario','expira'] };
 
 function aba_(nome) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById('1LGqzUtJy2w5jADLsTumMrifZ-6wJCe4sYQ5E7YSR8jg');
   var sh = ss.getSheetByName(nome);
   if (!sh) { sh = ss.insertSheet(nome); sh.appendRow(ABAS[nome]); }
   return sh;
@@ -68,6 +68,18 @@ function doPost(e) {
       } else if (p.acao === 'salvar') {
         gravar_('eventos', p.eventos || []);
         gravar_('trackers', p.trackers || []);
+        saida = { ok: true, dados: {} };
+      } else if (p.acao === 'trocarSenha') {
+        var usuario = autenticar_(p.token);
+        if (!p.nova || p.nova.length < 8) throw new Error('Senha mínima de 8 caracteres.');
+        var usuarios = linhas_('usuarios');
+        var u = usuarios.filter(function(x){ return x.usuario === usuario; })[0];
+        if (!u || hash_(u.salt + p.atual) !== u.hash) throw new Error('Senha atual incorreta.');
+        u.salt = Utilities.getUuid(); u.hash = hash_(u.salt + p.nova);
+        gravar_('usuarios', usuarios);
+        saida = { ok: true, dados: {} };
+      } else if (p.acao === 'sairTodos') {
+        gravar_('sessoes', []);
         saida = { ok: true, dados: {} };
       } else if (p.acao === 'sair') {
         gravar_('sessoes', linhas_('sessoes').filter(function(s){ return s.tokenHash !== hash_(p.token); }));

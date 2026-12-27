@@ -81,7 +81,7 @@ function expandir(de, ate) {
     const termo = ($('busca')?.value || '').toLowerCase();
     if (termo && !ev.titulo.toLowerCase().includes(termo)) continue;
     let d = new Date(ev.data + 'T12:00:00');
-    for (let i = 0; i < 400 && d <= ate; i++) {
+    for (let i = 0; i < 400 && d <= ate && (!ev.recorrenciaFim || iso(d) <= ev.recorrenciaFim); i++) {
       if (d >= de) saida.push({ ...ev, ocorrencia: iso(d) });
       if (ev.recorrencia === 'daily') d.setDate(d.getDate()+1);
       else if (ev.recorrencia === 'weekdays') { do { d.setDate(d.getDate()+1); } while (d.getDay() === 0 || d.getDay() === 6); }
@@ -205,6 +205,7 @@ window.abrirEditor = id => {
   $('fLocal').value = editando?.local || ''; $('fNotas').value = editando?.notas || '';
   $('fRecorrencia').value = editando?.recorrencia || 'none';
   $('fLembrete').value = editando?.lembrete ?? '';
+  $('fRecorrenciaFim').value = editando?.recorrenciaFim || '';
   $('excluir').style.display = editando ? '' : 'none';
   $('editor').showModal();
 };
@@ -218,7 +219,7 @@ $('editor').addEventListener('close', async () => {
   const dados = { id: editando?.id || Date.now(), titulo: $('fTitulo').value.trim(),
     area: $('fArea').value, data: $('fData').value, inicio: $('fInicio').value,
     fim: $('fFim').value, diaInteiro: $('fDiaInteiro').checked, local: $('fLocal').value,
-    notas: $('fNotas').value, recorrencia: $('fRecorrencia').value,
+    notas: $('fNotas').value, recorrencia: $('fRecorrencia').value, recorrenciaFim: $('fRecorrenciaFim').value,
     concluido: editando?.concluido || false, lembrete: $('fLembrete').value, excluido: editando?.excluido || false };
   if (editando) Object.assign(editando, dados); else eventos.push(dados);
   render(); await salvarTudo();
